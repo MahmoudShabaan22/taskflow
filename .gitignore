@@ -1,0 +1,39 @@
+node_modules/
+.env
+*.log
+.DS_Store
+.vscode/
+
+
+
+# مجلدات Node modules (كبيرة جداً ومش محتاجين نرفعها)
+node_modules/
+*/node_modules/
+
+# ملفات Docker volumes
+postgres_data/
+
+# ملفات البيئة (معلومات سرية!)
+.env
+.env.local
+
+# ملفات البناء (بتتبني تلقائياً)
+frontend/build/
+frontend/dist/
+
+# ملفات النظام
+.DS_Store
+Thumbs.db
+
+# ملفات IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ملفات اللوجز
+*.log
+npm-debug.log*
+
+# ملفات التغطية (coverage)
+coverage/

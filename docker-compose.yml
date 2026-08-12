@@ -1,0 +1,217 @@
+# version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: taskflow-backend
+    restart: unless-stopped
+    environment:
+      - PORT=5000
+    networks:
+      - app-network
+
+  frontend:
+    build: ./frontend
+    container_name: taskflow-frontend
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: taskflow-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./frontend/public:/usr/share/nginx/html
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+
+
+
+
+
+#     # ============================================
+# # تحديد نسخة Docker Compose
+# # ============================================
+# version: '3.8'
+
+# # الشرح:
+# # version = نسخة تنسيق ملف docker-compose
+# # 3.8 = نسخة حديثة تدعم كل الميزات اللي هنحتاجها
+
+# # ============================================
+# # تعريف الخدمات (Services)
+# # ============================================
+# services:
+
+#   # ============================================
+#   # خدمة 1: الـ Backend (Node.js API)
+#   # ============================================
+#   backend:
+#     build: ./backend
+#     # الشرح:
+#     # build = ابني الحاوية من Dockerfile
+#     # ./backend = مسار المجلد اللي فيه Dockerfile الخاص بالـ Backend
+
+#     ports:
+#       - "5000:5000"
+#       # الشرح:
+#       # ports = ربط المنافذ
+#       # "5000:5000" = المنفذ الخارجي : المنفذ الداخلي
+#       # يعني: لو دخلت على localhost:5000 من جهازك، هتوصل لمنفذ 5000 جوه الحاوية
+
+#     environment:
+#       - DATABASE_URL=postgresql://user:password@db:5432/taskflow
+#       - PORT=5000
+#       - NODE_ENV=development
+#       # الشرح:
+#       # environment = متغيرات البيئة (Environment Variables)
+#       # DATABASE_URL = رابط الاتصال بقاعدة البيانات
+#       # db = اسم خدمة قاعدة البيانات في docker-compose (مش hostname حقيقي!)
+#       # Docker Compose بيعمل شبكة خاصة، وكل خدمة تقدر تنادي التانية باسمها
+
+#     depends_on:
+#       - db
+#       # الشرح:
+#       # depends_on = الخدمة دي مش تشتغل غير لما الخدمة التانية تبدأ
+#       # db = اسم خدمة قاعدة البيانات
+#       # يعني: الـ Backend يستنى لحد ما قاعدة البيانات تشتغل الأول
+
+#     volumes:
+#       - ./backend:/app
+#       - /app/node_modules
+#       # الشرح (مهم جداً!):
+#       # volumes = ربط مجلدات من جهازك بالح حاوية
+#       # ./backend:/app = كل تغيير في مجلد backend على جهازك، يبان جوه الحاوية فوراً
+#       # ده مفيد جداً في التطوير (Development) عشان ماتحتاجش rebuild كل شوية
+#       #
+#       # /app/node_modules = ده trick مهم!
+#       # بنعمل volume فاضي عشان نحمي node_modules جوه الحاوية
+#       # لو معملناش كده، مجلد node_modules على جهازك (اللي ممكن يكون فاضي أو لنظام تاني)
+#       # هيمسح الـ node_modules اللي جوه الحاوية!
+
+#     restart: unless-stopped
+#     # الشرح:
+#     # restart = سياسة إعادة التشغيل
+#     # unless-stopped = لو الحاوية وقفت (بس مش بإيدك)، شغلها تاني تلقائياً
+
+#     networks:
+#       - app-network
+#     # الشرح:
+#     # networks = الشبكات اللي الحاوية دي مشتركة فيها
+#     # لازم كل الخدمات تكون في نفس الشبكة عشان تكلم بعض
+
+#   # ============================================
+#   # خدمة 2: قاعدة البيانات (PostgreSQL)
+#   # ============================================
+#   db:
+#     image: postgres:15-alpine
+#     # الشرح:
+#     # image = استخدم صورة جاهزة من Docker Hub
+#     # postgres:15-alpine = PostgreSQL نسخة 15 مع Alpine Linux (خفيفة)
+#     # ليه مانبنهاش من Dockerfile؟ عشان PostgreSQL معقد ومش محتاجين نعدل عليه
+
+#     environment:
+#       - POSTGRES_USER=user
+#       - POSTGRES_PASSWORD=password
+#       - POSTGRES_DB=taskflow
+#       # الشرح:
+#       # متغيرات PostgreSQL الرسمية لإنشاء المستخدم وقاعدة البيانات تلقائياً
+
+#     ports:
+#       - "5432:5432"
+#       # الشرح: عشان تقدر تتصل بقاعدة البيانات من جهازك بأدوات زي pgAdmin أو DBeaver
+
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data
+#       # الشرح (مهم جداً!):
+#       # postgres_data = اسم volume اسمه كده (هتعرفه في آخر الملف)
+#       # /var/lib/postgresql/data = المسار اللي PostgreSQL بيخزن فيه البيانات
+#       #
+#       # ليه ده مهم؟ عشان لو الحاوية اتحذفت، البيانات متروحش!
+#       # الـ volume بيحفظ البيانات على جهازك خارج الحاوية
+
+#     restart: unless-stopped
+#     networks:
+#       - app-network
+
+#   # ============================================
+#   # خدمة 3: Nginx (Reverse Proxy + Static Server)
+#   # ============================================
+#   nginx:
+#     image: nginx:alpine
+#     # الشرح: استخدم صورة Nginx الخفيفة
+
+#     ports:
+#       - "80:80"
+#       # الشرح: افتح المنفذ 80 عشان تدخل على الموقع من المتصفح
+
+#     volumes:
+#       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+#       - ./frontend/build:/usr/share/nginx/html
+#       # الشرح:
+#       # ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+#       #   = استخدم ملف الإعدادات بتاعي بدل الافتراضي
+#       # ./frontend/build:/usr/share/nginx/html
+#       #   = خلي Nginx يخدم ملفات React المبنيّة
+#       #   ⚠️ ملاحظة: ده محتاج تبني الـ frontend الأول بـ npm run build
+
+#     depends_on:
+#       - backend
+#       - frontend
+#       # الشرح: Nginx يستنى لحد ما Backend و Frontend يشتغلوا
+
+#     restart: unless-stopped
+#     networks:
+#       - app-network
+
+#   # ============================================
+#   # خدمة 4: Frontend (React - للتطوير فقط)
+#   # ============================================
+#   frontend:
+#     build: ./frontend
+#     ports:
+#       - "3000:80"
+#       # الشرح: الفرونت إند هيشتغل على منفذ 3000 للتطوير
+#     depends_on:
+#       - backend
+#     networks:
+#       - app-network
+
+# # ============================================
+# # تعريف الـ Volumes (وحدات التخزين)
+# # ============================================
+# volumes:
+#   postgres_data:
+#     driver: local
+#     # الشرح:
+#     # postgres_data = تعريف الـ volume اللي استخدمناه فوق
+#     # driver: local = استخدم التخزين المحلي على جهازك
+#     # الـ volume ده هيفضل موجود حتى لو حذفت كل الحاويات
+
+# # ============================================
+# # تعريف الشبكات (Networks)
+# # ============================================
+# networks:
+#   app-network:
+#     driver: bridge
+#     # الشرح:
+#     # app-network = اسم الشبكة اللي عرفناها فوق
+#     # driver: bridge = نوع الشبكة الافتراضي
+#     #
+#     # يعني إيه bridge network؟
+#     # Docker بيعمل شبكة افتراضية خاصة، كل حاوية فيها ليها IP خاص
+#     # وكل حاوية تقدر تنادي التانية باسمها (زي DNS داخلي)
+#     # عشان كده في الـ Backend كتبنا DATABASE_URL=postgresql://...@db:5432
+#     # كلمة "db" هي اسم الخدمة، و Docker حولها لـ IP الحاوية الصح
